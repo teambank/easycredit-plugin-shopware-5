@@ -5,45 +5,39 @@ on:
     tags:
     - '*'
 
+permissions:
+  contents: write
+
 jobs:
   release:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     steps:
-    - uses: actions/checkout@v2
-    - name: Run script file
+    - uses: actions/checkout@v4
+    - name: Install PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        # lowest PHP version tested in CI, so composer resolves compatible dependencies
+        php-version: '7.4'
+        # same composer as test.yml; newer versions block guzzlehttp/psr7 1.8.2 (security advisories)
+        tools: composer:2.1.5
+        coverage: none
+    - name: Build release
       id: build-release
-      run: |
-         curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
-         chmod +x ./bin/release
-         ./bin/release
-         echo "build $(ls dist/* | head -1)"
-         echo "::set-output name=filepath::$(ls dist/* | head -1)"
-         echo "::set-output name=filename::$(basename `ls dist/* | head -1`)"
-
-         t=$(cat docs/source/changelog.rst  | php -r 'preg_match_all("#([v\d\.]+)\n[-]+\n(.+?)\n\n#s", file_get_contents("php://stdin"), $matches); echo trim($matches[2][0]);')
-         t="${t//'%'/'%25'}"
-         t="${t//$'\n'/'%0A'}"
-         t="${t//$'\r'/'%0D'}"
-         echo "::set-output name=changelog::$t"
       shell: bash
-    - name: Create Release
-      id: create-release
-      uses: actions/create-release@v1
+      run: |
+        chmod +x ./bin/release
+        ./bin/release
+        filepath=$(ls dist/* | head -1)
+        echo "build $filepath"
+        echo "filepath=$filepath" >> "$GITHUB_OUTPUT"
+
+        php -r 'preg_match_all("#([v\d\.]+)\n[-]+\n(.+?)\n\n#s", file_get_contents("docs/source/changelog.rst"), $matches); echo trim($matches[2][0]);' > changelog.md
+        cat changelog.md
+    - name: Create draft release
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # This token is provided by Actions, you do not need to create your own token
-      with:
-        tag_name: ${{ github.ref }}
-        release_name: v${{ github.ref }}
-        body: ${{ steps.build-release.outputs.changelog }}
-        draft: true
-        prerelease: false
-    - name: Upload Release Asset
-      id: upload-release-asset
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create-release.outputs.upload_url }}
-        asset_path: ${{ steps.build-release.outputs.filepath }}
-        asset_name: ${{ steps.build-release.outputs.filename }}
-        asset_content_type: application/zip
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        gh release create "$GITHUB_REF_NAME" "${{ steps.build-release.outputs.filepath }}" \
+          --draft \
+          --title "v$GITHUB_REF_NAME" \
+          --notes-file changelog.md
