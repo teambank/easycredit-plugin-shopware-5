@@ -73,6 +73,26 @@ class EasyCredit_Helper
         return $this->getVariable('Basket', 'Basket');
     }
 
+    /**
+     * Returns the basket without refreshing it. sGetBasket() rewrites surcharge / discount
+     * positions (DELETE + INSERT), which must not happen on every page view, e.g. for the widget.
+     */
+    public function getBasketReadOnly()
+    {
+        $view = Shopware()->Front()->Plugins()->ViewRenderer()->Action()->View();
+        if ($view->getAssign('sBasket')) {
+            return $view->getAssign('sBasket');
+        }
+        if (isset(Shopware()->Session()->offsetGet('sOrderVariables')['sBasket'])) {
+            return Shopware()->Session()->offsetGet('sOrderVariables')['sBasket'];
+        }
+        $basket = Shopware()->Modules()->Basket();
+        if (method_exists($basket, 'sGetBasketData')) {
+            return $basket->sGetBasketData();
+        }
+        return $basket->sGetBasket();
+    }
+
     public function getUser()
     {
         return $this->getVariable('UserData', 'Admin');

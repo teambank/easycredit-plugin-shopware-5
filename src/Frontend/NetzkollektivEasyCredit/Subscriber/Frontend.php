@@ -216,9 +216,13 @@ class Frontend implements SubscriberInterface
             $view->assign('EasyCreditApiKey', $apiKey);
         }
 
+        // read-only: sGetBasket() would rewrite surcharge positions on every page view
+        $basket = $this->helper->getBasketReadOnly();
+        $user = $this->helper->getUser() ?: [];
+
         $isEasyCreditForbidden = true;
         foreach ($this->helper->getPaymentMethodIds() as $paymentId) {
-            $isEasyCreditForbidden = $isEasyCreditForbidden && $sAdmin->sManageRisks($paymentId, $this->helper->getBasket(), $this->helper->getUser() ?: []);
+            $isEasyCreditForbidden = $isEasyCreditForbidden && $sAdmin->sManageRisks($paymentId, $basket, $user);
         }
 
         if ($apiKey && !$isEasyCreditForbidden) {
@@ -241,7 +245,7 @@ class Frontend implements SubscriberInterface
             $view->assign('EasyCreditWidget', $this->config->get('easycreditModelWidget'));
             $view->assign('EasyCreditWidgetCart', $this->config->get('easycreditModelWidgetCart'));
             $view->assign('EasyCreditWidgetOffCanvas', $this->config->get('easycreditModelWidgetOffCanvas'));
-            $view->assign('EasyCreditDisableFlexprice', (new \EasyCredit_FlexpriceService())->shouldDisableFlexprice($view->getAssign('sArticle') ? [$view->getAssign('sArticle')] : null));
+            $view->assign('EasyCreditDisableFlexprice', (new \EasyCredit_FlexpriceService())->shouldDisableFlexprice($view->getAssign('sArticle') ? [$view->getAssign('sArticle')] : (isset($basket['content']) ? $basket['content'] : [])));
 
             // Marketing - Modal
             $view->assign('EasyCreditMarketingModal', $this->config->get('easyCreditMarketingModal'));
