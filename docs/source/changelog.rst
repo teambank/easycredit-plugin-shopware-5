@@ -1,6 +1,11 @@
 Changelog
 =========
 
+v3.0.3
+------
+
+* behebt einen Datenbankfehler (Fremdschlüssel s_order_basket_attributes), der bei Zahlarten mit prozentualem Auf- oder Abschlag auftreten konnte: das Widget liest den Warenkorb nur noch, statt ihn neu zu berechnen
+
 v3.0.2
 ------
 
