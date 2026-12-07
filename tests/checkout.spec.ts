@@ -184,6 +184,7 @@ test.describe("amount change should invalidate payment @express", () => {
 
     await checkAmountInvalidation(page);
   });
+});
 
 test.describe("product below amount constraint should not be buyable @bill @installment", () => {
   test("productOutsideAmountConstraints", async ({ page }) => {
@@ -223,5 +224,4 @@ test.describe("product above amount constraint should not be buyable @bill @inst
       ).toContainText("liegt außerhalb der zulässigen Beträge");
     }
   });
-});
 });

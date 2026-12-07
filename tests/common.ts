@@ -1,7 +1,13 @@
 import { test, expect } from "@playwright/test";
-import { delay, randomize, clickWithRetry } from "./utils";
+import { delay, randomize } from "./utils";
 import { PaymentTypes } from "./types";
 import { createApiClient, apiDefaultHeaders } from "./api"
+import { createEasyCreditPayment } from "easycredit-playwright-payment";
+
+export const { goThroughPaymentPage } = createEasyCreditPayment({
+  returnUrlPattern: /checkout\/confirm/i,
+  fallbackReturnUrl: "/payment_easycredit/return",
+});
 
 export const goToProduct = async (page, sku = "regular") => {
   await test.step(`Go to product (sku: ${sku}}`, async () => {
@@ -36,7 +42,7 @@ export const selectAndProceed = async ({
     if (paymentType === PaymentTypes.BILL) {
       await page.locator("easycredit-checkout-label[payment-type=BILL]").click();
       await page
-        .getByRole("button", { name: "Weiter zu easyCredit-Rechnung" })
+        .getByRole("button", { name: "auf Rechnung zahlen" })
         .click();
       return;
     }
@@ -52,14 +58,11 @@ export const startExpress = async ({
 }) => {
   await test.step(`Start express checkout (${paymentType})`, async () => {
     if (paymentType === PaymentTypes.INSTALLMENT) {
-      await page
-        .locator("a")
-        .filter({ hasText: "in Raten" })
-        .click();
+      await page.locator("button").filter({ hasText: "in Raten" }).click();
       await page.getByText("Akzeptieren", { exact: true }).click();
     }
     if (paymentType === PaymentTypes.BILL) {
-      await page.locator("a").filter({ hasText: "In 30 Tagen" }).click();
+      await page.locator("button").filter({ hasText: "auf Rechnung zahlen" }).click();
       await page.getByText("Akzeptieren", { exact: true }).click();
     }
   });
@@ -94,84 +97,6 @@ export const fillCheckout = async (page, isCompany = false) => {
     await register.getByRole("textbox", { name: "Ort" }).fill("Nürnberg");
 
     await register.getByRole("button", { name: "Weiter" }).click();
-  });
-};
-
-export const goThroughPaymentPage = async ({
-  page,
-  paymentType,
-  express = false,
-  switchPaymentType = false,
-}: {
-  page: any;
-  paymentType: PaymentTypes;
-  express?: boolean;
-  switchPaymentType?: boolean;
-}) => {
-  await test.step(`easyCredit Payment (${paymentType})`, async () => {
-    await page.getByTestId("uc-deny-all-button").click();
-
-    await expect(
-      page.getByRole("heading", {
-        name:
-          paymentType === PaymentTypes.INSTALLMENT
-            ? "Monatliche Wunschrate"
-            : "Ihre Bezahloptionen",
-      })
-    ).toBeVisible();
-
-    if (switchPaymentType) {
-      await page
-        .locator(".paymentoptions")
-        .getByText(
-          paymentType === PaymentTypes.INSTALLMENT ? "Rechnung" : "Ratenkauf"
-        )
-        .click();
-    }
-
-    await page.getByRole("button", { name: "Weiter zur Dateneingabe" }).click();
-
-    if (express) {
-      await page.locator("#firstName").fill(randomize("Ralf"));
-      await page.locator("#lastName").fill("Ratenkauf");
-    }
-
-    await page.locator("#dateOfBirth").fill("05.04.1972");
-
-    if (express) {
-      await page
-        .locator("#email")
-        .getByRole("textbox")
-        .fill("ralf.ratenkauf@teambank.de");
-    }
-
-    await page
-      .locator("#mobilfunknummer")
-      .getByRole("textbox")
-      .fill("1703404848");
-    await page
-      .locator("app-ratenkauf-iban-input-dumb")
-      .getByRole("textbox")
-      .fill("DE12500105170648489890");
-
-    if (express) {
-      await page.locator("#streetAndNumber").fill("Beuthener Str. 25");
-      await page.locator("#postalCode").fill("90402");
-      await page.locator("#city").fill("Nürnberg");
-    }
-
-    await page.locator("#agreeSepa").click();
-
-    await delay(500);
-
-    await clickWithRetry(
-      page.getByRole("button", { name: "Zahlungswunsch prüfen" })
-    );
-
-    await delay(500);
-    await page
-      .getByRole("button", { name: "Zahlungswunsch übernehmen" })
-      .click();
   });
 };
 

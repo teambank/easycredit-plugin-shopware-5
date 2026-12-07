@@ -9,7 +9,8 @@ on:
 
 jobs:
   ci:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
     strategy:
       max-parallel: 15
       fail-fast: false
@@ -115,7 +116,17 @@ jobs:
           npm install --global yarn
           yarn install --frozen-lockfile
           yarn playwright install --with-deps chromium
+      - name: Start PHP server
+        run: |
+          cd $SW_DIR
+          PHP_CLI_SERVER_WORKERS=8 sudo php -q -S 0.0.0.0:80 -t . router.php > /tmp/php-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -s -o /dev/null http://localhost/ && exit 0; sleep 1; done
+          echo "PHP server did not come up"; cat /tmp/php-server.log; exit 1
       - name: Playwright E2E Tests
+        timeout-minutes: 45
+        env:
+          EASYCREDIT_PAYMENT_API: true
+          BASE_URL: http://localhost
         run: |
           cd $GITHUB_WORKSPACE
           VERSION=${{ matrix.shopware-version }} yarn playwright test -c tests/
@@ -123,8 +134,9 @@ jobs:
         if: always()
         run: |
           LOG_DIR=playwright-report/logs
-          mkdir $LOG_DIR
-          cp -r $SW_DIR/var/log/* $LOG_DIR/
+          mkdir -p $LOG_DIR
+          cp -r $SW_DIR/var/log/* $LOG_DIR/ || true
+          cp /tmp/php-server.log $LOG_DIR/ || true
           for i in $LOG_DIR/*; do
             echo "<a href=\"$(basename $i)\">$i</a><br />" >> $LOG_DIR/index.html
           done;

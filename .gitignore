@@ -6,3 +6,7 @@ shopware/*
 /dist
 /.db
 src/Frontend/NetzkollektivEasyCredit/vendor
+
+node_modules/
+playwright-report/
+test-results/

@@ -7,7 +7,8 @@
     "release" : "./bin/release.sh"
   },
   "dependencies": {
-    "@playwright/test": "^1.45.3"
+    "@playwright/test": "^1.45.3",
+    "easycredit-playwright-payment": "github:netzkollektiv/easycredit-playwright-payment"
   },
   "devDependencies": {
     "@types/node": "^20.14.12"
