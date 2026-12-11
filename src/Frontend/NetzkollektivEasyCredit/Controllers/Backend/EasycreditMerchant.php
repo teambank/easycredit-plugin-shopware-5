@@ -104,9 +104,10 @@ abstract class Shopware_Controllers_Backend_EasycreditMerchant_Abstract extends 
             $this->Response()->headers->set('content-type', 'application/json');
         }
 
-        http_response_code($code);
-        echo json_encode($content);
-        exit; // NOSONAR
+        $this->Front()->Plugins()->Json()->setRenderer(false);
+        $this->Front()->Plugins()->ViewRenderer()->setNoRender();
+        $this->Response()->setHttpResponseCode($code);
+        $this->Response()->setBody(json_encode($content));
     }
 
     public function transactionsAction()

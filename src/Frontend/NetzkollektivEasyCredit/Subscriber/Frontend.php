@@ -376,8 +376,9 @@ class Frontend implements SubscriberInterface
         }
 
         if ($url = $this->getRedirectUrl()) {
-            header('Location: ' . $url);
-            exit; // NOSONAR
+            // returning true skips the saveShippingPayment action, the redirect response is sent instead
+            $action->redirect($url);
+            return true;
         }
 
         $action->redirect(array(

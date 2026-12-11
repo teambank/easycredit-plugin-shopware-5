@@ -216,13 +216,6 @@ class Shopware_Controllers_Frontend_PaymentEasycredit extends Shopware_Controlle
         $this->helper->getPlugin()->getStorage()->set('express', true);
     }
 
-    public function respondWithStatus($content, $code = 200)
-    {
-        http_response_code($code);
-        echo $content;
-        exit; // NOSONAR
-    }
-
     /**
      * @return Shopware_Controllers_Frontend_Checkout
      */
