@@ -24,6 +24,8 @@ Das Plugin hat neben Shopware 5.x keine weiteren Abhängigkeiten. Es wurde für 
 
 Ab Version 3.0.3 benötigt das Plugin mindestens PHP 7.2.5.
 
+Im Shopware Store wird die Version 3.0.3 für Shopware ab 5.6 angeboten. Für Shopware 5.2 bis 5.5 laden Sie das Release bitte direkt von GitHub herunter: https://github.com/teambank/easycredit-plugin-shopware-5/releases
+
 Das Emotion Template und Shopware Versionen < 5.0 werden von der aktuellen Version nicht unterstützt.
 Verwenden Sie für solche Installationen bitte das ältere Release v1.2.5 für Shopware 4.
 
