@@ -5,6 +5,7 @@ v3.0.3
 ------
 
 * behebt einen Datenbankfehler (Fremdschlüssel s_order_basket_attributes), der bei Zahlarten mit prozentualem Auf- oder Abschlag auftreten konnte: das Widget liest den Warenkorb nur noch, statt ihn neu zu berechnen
+* aktualisiert die mitgelieferte Bibliothek guzzlehttp/psr7 auf 2.13 (Sicherheitsupdate); vorhandene Versionen aus Shopware haben nun Vorrang, das Plugin benötigt mindestens PHP 7.2.5
 
 v3.0.2
 ------

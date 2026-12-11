@@ -15,12 +15,14 @@ Das Plugin hat neben Shopware 5.x keine weiteren Abhängigkeiten. Es wurde für 
 
 * 5.0.x (<= v1.8.7)
 * 5.1.x (<= v1.8.7)
-* 5.2.x (PHP >= 7.0)
-* 5.3.x (PHP >= 7.0)
-* 5.4.x (PHP >= 7.0)
-* 5.5.x (PHP >= 7.0)
+* 5.2.x (PHP >= 7.2.5)
+* 5.3.x (PHP >= 7.2.5)
+* 5.4.x (PHP >= 7.2.5)
+* 5.5.x (PHP >= 7.2.5)
 * 5.6.x
 * 5.7.x
+
+Ab Version 3.0.3 benötigt das Plugin mindestens PHP 7.2.5.
 
 Das Emotion Template und Shopware Versionen < 5.0 werden von der aktuellen Version nicht unterstützt.
 Verwenden Sie für solche Installationen bitte das ältere Release v1.2.5 für Shopware 4.

@@ -18,8 +18,7 @@ jobs:
       with:
         # lowest PHP version tested in CI, so composer resolves compatible dependencies
         php-version: '7.4'
-        # same composer as test.yml; newer versions block guzzlehttp/psr7 1.8.2 (security advisories)
-        tools: composer:2.1.5
+        tools: composer:v2
         coverage: none
     - name: Build release
       id: build-release
